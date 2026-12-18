@@ -9,7 +9,9 @@ Goal: help the owner reach **1500 Elo on chess.com**. Every feature must serve t
   tests and produces an unsigned `.ipa`. The owner installs it with Sideloadly or AltServer.
 - **Free Apple ID**: app expires after 7 days (re-sign), max 3 sideloaded apps.
   Consequences: one app target only, no widgets/extensions, no iCloud, no push.
+- Device: **iPhone 13 (A15), iOS 18**. Stockfish is built with NEON dot-product instructions (needs A13+).
 - Bundle ID `dev.projectchess.trainer` must stay stable so SwiftData survives reinstalls.
+- Repo: https://github.com/jonnybrehm-hub/project-chess (public). Commits use the GitHub noreply email.
 - UI languages: **German (default) and English**, switchable in Settings.
   German mode uses German piece letters in notation (K D T L S).
 
@@ -75,5 +77,4 @@ Tools/                 Scripts (NNUE download, data builders)
 
 ## Open items from the owner
 
-- chess.com username (M2), current openings (M3), iPhone model + iOS version (before first install),
-  optional lichess token for move-popularity data (M3).
+- chess.com username (M2), current openings (M3), optional lichess token for move-popularity data (M3).
