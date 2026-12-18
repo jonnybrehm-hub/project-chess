@@ -165,6 +165,8 @@ struct EngineLinesView: View {
 struct MoveListView: View {
   let line: GameLine
   let notation: NotationStyle
+  /// Review classes per move; notable ones are colored.
+  var classifications: [MoveClass] = []
   let onSelect: (Int) -> Void
 
   var body: some View {
@@ -182,8 +184,15 @@ struct MoveListView: View {
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(.secondary)
             }
-            Text(verbatim: SANFormatter.format(move.san, style: notation))
-              .font(.footnote.weight(index + 1 == line.currentIndex ? .bold : .regular))
+            let notable = classifications.indices.contains(index) && classifications[index].isNotable
+            HStack(spacing: 2) {
+              Text(verbatim: SANFormatter.format(move.san, style: notation))
+                .font(.footnote.weight(index + 1 == line.currentIndex || notable ? .bold : .regular))
+                .foregroundStyle(notable ? classifications[index].color : .primary)
+              if notable {
+                ClassificationBadge(classification: classifications[index], size: 12)
+              }
+            }
               .padding(.horizontal, 5)
               .padding(.vertical, 3)
               .background(

@@ -42,6 +42,13 @@ Tools/                 Scripts (NNUE download, data builders)
   search runs: `StockfishEngine` serialises requests (stop → wait for `bestmove` → new search).
 - Engine scores: `EngineScore` is from the side to move; convert with `whitePerspective(sideToMove:)`.
   Win probability uses the lichess formula (`WinProbability.swift`).
+- Game review (M2): `GameAnalyzer` (app) evaluates every position (depth `reviewDepth`, MultiPV 2) and
+  stores `[PositionEvaluation]` as JSON in `StoredGame`; `GameReport.build` (ChessCore) derives
+  classes, accuracy and puzzles from them. Thresholds are expected-score losses (see `GameReview.swift`).
+  Engine sharing: the analysis board and Retry mistakes call `GameAnalyzer.shared.hold(_:)` while visible.
+- SwiftData: one model `StoredGame` (`gameID` unique). Avoid `#Predicate`/key paths on models
+  (MainActor default isolation); fetch and filter in memory.
+- Openings: `App/Resources/Openings/openings.tsv` from lichess chess-openings (CC0).
 
 ## Conventions
 
@@ -71,12 +78,12 @@ Tools/                 Scripts (NNUE download, data builders)
 
 ## Milestones
 
-1. Foundation: CI pipeline, board UI (drag, tap, flip, sounds), Stockfish analysis of any position. ← current
-2. chess.com import + PGN paste, game list, full game review, classification, Retry mistakes.
+1. Foundation: CI pipeline, board UI (drag, tap, flip, sounds), Stockfish analysis of any position. ✓
+2. chess.com import + PGN paste, game list, full game review, classification, Retry mistakes. ← current
 3. Openings: repertoire builder, Learn lessons (de/en), Practice (FSRS), Repertoire check.
 4. Bots 400–2200 (Maia-3 via Core ML + Stockfish), options, results, Play-out mode.
 5. Road to 1500 dashboard, daily plan, polish, README with sideloading steps.
 
 ## Open items from the owner
 
-- chess.com username (M2), current openings (M3), optional lichess token for move-popularity data (M3).
+- chess.com username: entered in the app (Settings), never in the repo. Current openings (M3), optional lichess token for move-popularity data (M3).

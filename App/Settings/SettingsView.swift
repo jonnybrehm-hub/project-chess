@@ -16,6 +16,9 @@ struct SettingsView: View {
   @AppStorage(AppSettings.Key.engineLines) private var engineLines = 3
   @AppStorage(AppSettings.Key.engineThreads) private var engineThreads = AppSettings.defaultThreads
   @AppStorage(AppSettings.Key.engineHashMB) private var engineHashMB = 64
+  @AppStorage(AppSettings.Key.chessComUsername) private var chessComUsername = ""
+  @AppStorage(AppSettings.Key.reviewDepth) private var reviewDepth = 16
+  @AppStorage(AppSettings.Key.autoAnalyze) private var autoAnalyze = true
 
   private var maxThreads: Int { ProcessInfo.processInfo.activeProcessorCount }
 
@@ -34,6 +37,20 @@ struct SettingsView: View {
           }
           Toggle("Move sounds", isOn: $soundEnabled)
           Toggle("Haptics", isOn: $hapticsEnabled)
+        }
+
+        Section {
+          TextField("chess.com username", text: $chessComUsername)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+          Toggle("Analyze new games automatically", isOn: $autoAnalyze)
+          Stepper(value: $reviewDepth, in: 10...24) {
+            LabeledContent("Review depth", value: "\(reviewDepth)")
+          }
+        } header: {
+          Text("Games")
+        } footer: {
+          Text("Used to import your games and to show results from your side. Review depth 16 takes about a minute per game; more is slower but more precise.")
         }
 
         Section("Board") {
@@ -78,6 +95,7 @@ struct SettingsView: View {
           LabeledContent("Version", value: appVersion)
           LabeledContent("Engine", value: "Stockfish 19 (GPLv3)")
           LabeledContent("Pieces", value: "cburnett (GPLv2+)")
+          LabeledContent("Openings", value: "lichess chess-openings (CC0)")
         }
       }
       .navigationTitle("Settings")

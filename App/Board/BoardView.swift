@@ -8,6 +8,12 @@ struct BoardArrow: Hashable {
   let color: Color
 }
 
+/// A move-classification badge shown at the corner of a square.
+struct SquareBadge: Hashable {
+  let square: Square
+  let classification: MoveClass
+}
+
 /// Interactive chess board: drag-and-drop and tap-to-move, promotion picker,
 /// last-move/check highlights, legal-move hints, arrows and animated pieces.
 struct BoardView: View {
@@ -15,6 +21,7 @@ struct BoardView: View {
   var orientation: Side = .white
   var lastMove: ChessMove?
   var arrows: [BoardArrow] = []
+  var badge: SquareBadge?
   /// Sides the user may move. Empty means view only.
   var movableSides: Set<Side> = [.white, .black]
   var onMove: (ChessMove) -> Void = { _ in }
@@ -43,6 +50,12 @@ struct BoardView: View {
         moveHints(sq)
         pieces(sq)
         ArrowLayer(arrows: arrows, squareSize: sq, point: { point(for: $0, sq) })
+        if let badge {
+          let center = point(for: badge.square, sq)
+          ClassificationBadge(classification: badge.classification, size: sq * 0.42)
+            .position(x: min(center.x + sq * 0.36, side - sq * 0.21), y: max(center.y - sq * 0.36, sq * 0.21))
+            .allowsHitTesting(false)
+        }
         if let drag {
           Image(drag.piece.assetName)
             .resizable()

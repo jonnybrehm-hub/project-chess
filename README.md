@@ -5,8 +5,9 @@ game analysis with on-device Stockfish, human-like bots, an opening trainer
 with spaced repetition and a "Road to 1500" dashboard. Built for sideloading,
 not for the App Store.
 
-Status: **Milestone 1** – analysis board with Stockfish 19, drag-and-drop and
-tap-to-move, sounds, German/English UI.
+Status: **Milestone 2** – chess.com import and PGN paste, game list with filters,
+full game review (accuracy, move classification, explanations, evaluation graph)
+and "Retry mistakes". Milestone 1: analysis board with Stockfish 19.
 
 ## Install on your iPhone (Windows PC, free Apple ID)
 
@@ -61,3 +62,5 @@ includes Stockfish.
 - [Stockfish](https://stockfishchess.org) – GPLv3
 - [chesskit-swift](https://github.com/chesskit-studio/chesskit-swift) – MIT
 - Chess pieces "cburnett" by Colin M.L. Burnett – GPLv2+ (via lichess.org)
+- Opening names: [lichess chess-openings](https://github.com/lichess-org/chess-openings) – CC0
+- Accuracy formula after lichess.org (AGPL; formula only, no code copied)

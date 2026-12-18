@@ -65,6 +65,9 @@ enum AppSettings {
     static let engineLines = "engineLines"
     static let engineThreads = "engineThreads"
     static let engineHashMB = "engineHashMB"
+    static let chessComUsername = "chessComUsername"
+    static let reviewDepth = "reviewDepth"
+    static let autoAnalyze = "autoAnalyze"
   }
 
   static let defaultThreads = max(1, ProcessInfo.processInfo.activeProcessorCount - 2)
@@ -83,6 +86,9 @@ enum AppSettings {
       Key.engineLines: 3,
       Key.engineThreads: defaultThreads,
       Key.engineHashMB: 64,
+      Key.chessComUsername: "",
+      Key.reviewDepth: 16,
+      Key.autoAnalyze: true,
     ])
   }
 
@@ -105,6 +111,14 @@ enum AppSettings {
   }
 
   static var engineLines: Int { defaults.integer(forKey: Key.engineLines) }
+
+  /// Search depth per position in game reviews.
+  static var reviewDepth: Int { defaults.integer(forKey: Key.reviewDepth) }
+
+  static var chessComUsername: String { defaults.string(forKey: Key.chessComUsername) ?? "" }
+
+  /// Newly imported games are analysed automatically (the newest ones).
+  static var autoAnalyze: Bool { defaults.bool(forKey: Key.autoAnalyze) }
 }
 
 extension Color {

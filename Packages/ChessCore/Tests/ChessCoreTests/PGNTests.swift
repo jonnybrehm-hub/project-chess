@@ -140,7 +140,8 @@ final class PGNTests: XCTestCase {
 
   func testTimeClasses() {
     XCTAssertEqual(TimeClass(timeControl: "60"), .bullet)
-    XCTAssertEqual(TimeClass(timeControl: "120+1"), .blitz)
+    XCTAssertEqual(TimeClass(timeControl: "120+1"), .bullet, "chess.com counts 2|1 as bullet")
+    XCTAssertEqual(TimeClass(timeControl: "180"), .blitz)
     XCTAssertEqual(TimeClass(timeControl: "600"), .rapid)
     XCTAssertEqual(TimeClass(timeControl: "1/86400"), .daily)
     XCTAssertEqual(TimeClass(timeControl: nil), .unknown)

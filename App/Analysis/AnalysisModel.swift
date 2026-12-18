@@ -90,6 +90,18 @@ final class AnalysisModel {
     restartAnalysis()
   }
 
+  /// Loads a game line and shows the position after `index` moves.
+  func load(start: ChessPosition, moves: [ChessMove], index: Int, orientation: Side) {
+    var newLine = GameLine(start: start)
+    for move in moves {
+      if newLine.play(move) == nil { break }
+    }
+    newLine.go(to: index)
+    line = newLine
+    self.orientation = orientation
+    snapshot = nil
+  }
+
   /// Returns false for invalid FEN.
   func load(fen: String) -> Bool {
     guard let position = ChessPosition(fen: fen) else { return false }

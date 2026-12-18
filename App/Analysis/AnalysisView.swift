@@ -6,7 +6,7 @@ import UIKit
 struct AnalysisView: View {
   @Binding var showSettings: Bool
 
-  @State private var model = AnalysisModel()
+  @Environment(AppNavigation.self) private var navigation
   @State private var showFENPrompt = false
   @State private var fenInput = ""
   @State private var showInvalidFEN = false
@@ -22,6 +22,11 @@ struct AnalysisView: View {
   @AppStorage(AppSettings.Key.engineHashMB) private var engineHashMB = 64
 
   private var notation: NotationStyle { NotationStyle(rawValue: notationRaw) ?? .german }
+  private var model: AnalysisModel { navigation.analysis }
+  /// The engine only runs while this tab is on screen; game analysis pauses meanwhile.
+  private var usesEngine: Bool {
+    navigation.selection == .analysis && scenePhase == .active && model.engineEnabled
+  }
 
   var body: some View {
     NavigationStack {
@@ -70,11 +75,19 @@ struct AnalysisView: View {
     .sensoryFeedback(trigger: model.line.currentIndex) { _, _ in
       hapticsEnabled ? .impact(weight: .light) : nil
     }
-    .onAppear { model.restartAnalysis() }
-    .onChange(of: scenePhase) { _, phase in
-      if phase == .active { model.restartAnalysis() } else { model.pauseEngine() }
+    .onAppear { updateEngineUse() }
+    .onChange(of: usesEngine) { updateEngineUse() }
+    .onChange(of: engineSettingsSignature) { if usesEngine { model.restartAnalysis() } }
+  }
+
+  private func updateEngineUse() {
+    if usesEngine {
+      GameAnalyzer.shared.hold("analysis")
+      model.restartAnalysis()
+    } else {
+      model.pauseEngine()
+      GameAnalyzer.shared.release("analysis")
     }
-    .onChange(of: engineSettingsSignature) { model.restartAnalysis() }
   }
 
   /// Changes whenever an engine setting changes, so the analysis restarts with it.
