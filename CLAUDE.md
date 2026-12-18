@@ -65,6 +65,8 @@ Tools/                 Scripts (NNUE download, data builders)
 - Repo paths are long on this PC: git needs `core.longpaths true` (set in the repo config).
 - CI (`.github/workflows/ios.yml`): ChessCore + StockfishKit tests on macOS, then
   `xcodegen generate` and an unsigned Release build packaged as `ProjectChess.ipa` (artifact).
+  Runs on `macos-26-intel`: arm64 runners (`macos-26`) timed out in the queue in Dec 2026.
+  So the macOS test build of Stockfish is generic (no NEON); NEON flags apply to iOS only.
 - Download the IPA: `gh run download --name ProjectChess-ipa`
 
 ## Milestones
