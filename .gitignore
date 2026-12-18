@@ -1,0 +1,18 @@
+# Xcode / SwiftPM
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+.build/
+.swiftpm/
+Package.resolved
+
+# Generated / downloaded at build time
+App/Resources/Engine/*.nnue
+*.ipa
+Payload/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,66 @@
+/* Tabs and placeholders */
+"Home" = "Start";
+"Games" = "Partien";
+"Openings" = "Eröffnungen";
+"Bots" = "Bots";
+"Analysis" = "Analyse";
+"Settings" = "Einstellungen";
+"Road to 1500" = "Weg zu 1500";
+"Your dashboard arrives in milestone 5." = "Dein Dashboard kommt mit Meilenstein 5.";
+"Game import and analysis arrive in milestone 2." = "Partie-Import und Analyse kommen mit Meilenstein 2.";
+"Your opening repertoire arrives in milestone 3." = "Dein Eröffnungsrepertoire kommt mit Meilenstein 3.";
+"Bots arrive in milestone 4." = "Bots kommen mit Meilenstein 4.";
+
+/* Analysis */
+"Set up from FEN" = "Stellung aus FEN";
+"Paste a FEN" = "FEN einfügen";
+"Load" = "Laden";
+"Cancel" = "Abbrechen";
+"Invalid FEN" = "Ungültige FEN";
+"OK" = "OK";
+"Flip board" = "Brett drehen";
+"Start" = "Anfang";
+"Back" = "Zurück";
+"Forward" = "Vor";
+"End" = "Ende";
+"New board" = "Neues Brett";
+"Copy FEN" = "FEN kopieren";
+"White to move" = "Weiß am Zug";
+"Black to move" = "Schwarz am Zug";
+"Checkmate – White wins" = "Schachmatt – Weiß gewinnt";
+"Checkmate – Black wins" = "Schachmatt – Schwarz gewinnt";
+"Stalemate – draw" = "Patt – Remis";
+"Draw by insufficient material" = "Remis durch ungenügendes Material";
+"Draw by fifty-move rule" = "Remis durch 50-Züge-Regel";
+"Draw by repetition" = "Remis durch Stellungswiederholung";
+"Depth %lld" = "Tiefe %lld";
+"Engine unavailable" = "Engine nicht verfügbar";
+"Engine starting…" = "Engine startet …";
+"No moves yet" = "Noch keine Züge";
+
+/* Settings */
+"General" = "Allgemein";
+"Language" = "Sprache";
+"Notation" = "Notation";
+"German (K D T L S)" = "Deutsch (K D T L S)";
+"English (K Q R B N)" = "Englisch (K Q R B N)";
+"Move sounds" = "Zuggeräusche";
+"Haptics" = "Haptisches Feedback";
+"Board" = "Brett";
+"Board colors" = "Brettfarben";
+"Green" = "Grün";
+"Brown" = "Braun";
+"Blue" = "Blau";
+"Show coordinates" = "Koordinaten anzeigen";
+"Engine" = "Engine";
+"Search depth" = "Suchtiefe";
+"Max. time per position" = "Max. Zeit pro Stellung";
+"Lines shown" = "Angezeigte Varianten";
+"Threads" = "Threads";
+"Hash memory" = "Hash-Speicher";
+"Show best-move arrow" = "Pfeil für besten Zug";
+"More depth and time give better evaluations but use more battery." = "Mehr Tiefe und Zeit geben genauere Bewertungen, verbrauchen aber mehr Akku.";
+"About" = "Über";
+"Version" = "Version";
+"Pieces" = "Figuren";
+"Done" = "Fertig";

@@ -1,0 +1,2 @@
+/* Keys are the English texts. Only strings whose English text differs from the key need an entry. */
+"Start" = "Start";

@@ -1,0 +1,79 @@
+# Project Chess
+
+Personal iOS chess trainer, sideloaded onto the owner's iPhone (no App Store).
+Goal: help the owner reach **1500 Elo on chess.com**. Every feature must serve that goal.
+
+## Owner setup (drives many decisions)
+
+- **Windows only, no Mac.** Code is written on Windows. GitHub Actions (macOS runner) builds,
+  tests and produces an unsigned `.ipa`. The owner installs it with Sideloadly or AltServer.
+- **Free Apple ID**: app expires after 7 days (re-sign), max 3 sideloaded apps.
+  Consequences: one app target only, no widgets/extensions, no iCloud, no push.
+- Bundle ID `dev.projectchess.trainer` must stay stable so SwiftData survives reinstalls.
+- UI languages: **German (default) and English**, switchable in Settings.
+  German mode uses German piece letters in notation (K D T L S).
+
+## Architecture
+
+```
+project.yml            XcodeGen spec. The .xcodeproj is generated on CI, never committed.
+App/                   SwiftUI app (iOS 17+, iPhone, portrait)
+Packages/ChessCore     Pure Swift. No Apple frameworks. Must build and test on Windows too.
+Packages/StockfishKit  Stockfish 19 (git submodule, untouched) + C bridge + Swift actor
+Tools/                 Scripts (NNUE download, data builders)
+.github/workflows/     CI: tests + unsigned IPA artifact
+```
+
+- **ChessCore** wraps chesskit-swift (MIT) behind our own types (`Square`, `Side`, `PieceKind`,
+  `ColoredPiece`, `ChessMove`, `ChessPosition`). The app never imports ChessKit directly.
+  Known chesskit-swift quirks we work around: `Board.move` does not check side to move;
+  `Board.state` is wrong for FEN-initialised positions (we compute check/mate ourselves
+  in `Attacks.swift`).
+- **StockfishKit**: Stockfish source is a submodule at `Packages/StockfishKit/Sources/CStockfish/Stockfish`
+  pinned to tag `sf_19`. Never edit it. The bridge (`bridge/stockfish_bridge.cpp`) replaces
+  `main.cpp`: it redirects `std::cin`/`std::cout` to in-memory buffers and runs the UCI loop on
+  a thread with an 8 MB stack. Built with `NNUE_EMBEDDING_OFF`; the net file
+  (`EvalFileDefaultName` in `src/evaluate.h`) is downloaded by `Tools/fetch-nnue.sh` into
+  `App/Resources/Engine/` and passed via `setoption name EvalFile`.
+  **Stockfish calls `exit()` if `go` is sent without a loaded net** – always verify the file exists first.
+  Only one engine instance per process (`StockfishEngine.shared`). Never send `go` while a
+  search runs: `StockfishEngine` serialises requests (stop → wait for `bestmove` → new search).
+- Engine scores: `EngineScore` is from the side to move; convert with `whitePerspective(sideToMove:)`.
+  Win probability uses the lichess formula (`WinProbability.swift`).
+
+## Conventions
+
+- Swift 6 language mode. App target uses default MainActor isolation.
+- User-facing strings: English text as key (`Text("Flip board")`), German translation in
+  `App/Resources/de.lproj/Localizable.strings`. Add every new string there. `en.lproj` only needs
+  entries whose English text differs from the key. Interpolations become `%lld` / `%@` keys.
+  Use `Text(verbatim:)` for chess notation, numbers and names.
+- Chess logic and anything testable goes into ChessCore with unit tests.
+  Required test areas: move generation (perft), FEN/SAN/UCI, move classification, spaced repetition.
+- Keep it simple: smallest change that solves the task, no speculative abstractions.
+- Licenses: app is GPLv3 (because of Stockfish). Piece set cburnett (GPLv2+, Colin M.L. Burnett).
+  Credit third-party assets in `README.md`.
+- Never commit personal data (chess.com username, games). They live only on the phone.
+
+## Build & test
+
+- **No local Swift**: Windows Smart App Control blocks the (unsigned) Swift toolchain on the owner's PC,
+  and turning it off is irreversible. All compiling and testing happens on CI. Read library sources
+  carefully before using an API; there is no compiler to catch mistakes until CI runs.
+- Repo paths are long on this PC: git needs `core.longpaths true` (set in the repo config).
+- CI (`.github/workflows/ios.yml`): ChessCore + StockfishKit tests on macOS, then
+  `xcodegen generate` and an unsigned Release build packaged as `ProjectChess.ipa` (artifact).
+- Download the IPA: `gh run download --name ProjectChess-ipa`
+
+## Milestones
+
+1. Foundation: CI pipeline, board UI (drag, tap, flip, sounds), Stockfish analysis of any position. ← current
+2. chess.com import + PGN paste, game list, full game review, classification, Retry mistakes.
+3. Openings: repertoire builder, Learn lessons (de/en), Practice (FSRS), Repertoire check.
+4. Bots 400–2200 (Maia-3 via Core ML + Stockfish), options, results, Play-out mode.
+5. Road to 1500 dashboard, daily plan, polish, README with sideloading steps.
+
+## Open items from the owner
+
+- chess.com username (M2), current openings (M3), iPhone model + iOS version (before first install),
+  optional lichess token for move-popularity data (M3).
