@@ -1,7 +1,7 @@
 import Foundation
 
 /// An engine evaluation from the point of view of the side to move.
-public enum EngineScore: Hashable, Sendable {
+public enum EngineScore: Hashable, Sendable, Codable {
   /// Centipawns: +100 means the side to move is about a pawn ahead.
   case centipawns(Int)
   /// Moves to mate: positive means the side to move mates, negative means it gets mated.
@@ -25,6 +25,20 @@ public enum EngineScore: Hashable, Sendable {
     switch self {
     case .centipawns(let cp): WinProbability.fromCentipawns(cp)
     case .mate(let n): n > 0 ? 1 : 0
+    }
+  }
+
+  /// Expected score (0...1) for the side this score belongs to, with mates counted as
+  /// ±10 pawns like lichess does. Used for move classification and accuracy.
+  public var expectedScore: Double {
+    WinProbability.fromCentipawns(cappedCentipawns)
+  }
+
+  /// Centipawns limited to ±1000; mates count as ±1000.
+  public var cappedCentipawns: Int {
+    switch self {
+    case .centipawns(let cp): max(-1000, min(1000, cp))
+    case .mate(let n): n > 0 ? 1000 : -1000
     }
   }
 

@@ -49,6 +49,8 @@ public struct AnalysisSnapshot: Sendable, Hashable {
   public let nodesPerSecond: Int?
   /// Set once the search has finished.
   public let bestMove: String?
+  /// True if the search ended early because it was stopped or replaced by a newer request.
+  public let wasStopped: Bool
 
   public var depth: Int { lines.first?.depth ?? 0 }
   public var isFinished: Bool { bestMove != nil }
@@ -71,6 +73,7 @@ public actor StockfishEngine {
     let continuation: AsyncStream<AnalysisSnapshot>.Continuation
     var lines: [Int: EngineLine] = [:]
     var nodesPerSecond: Int?
+    var stopRequested = false
   }
 
   private var started = false
@@ -144,6 +147,17 @@ public actor StockfishEngine {
     return stream
   }
 
+  /// Runs one search to the end and returns the final result, or nil if it was stopped or
+  /// replaced by another request before reaching the limit.
+  public func evaluate(fen: String, limit: SearchLimit, multiPV: Int = 1) async -> AnalysisSnapshot? {
+    var last: AnalysisSnapshot?
+    for await snapshot in await analyze(fen: fen, limit: limit, multiPV: multiPV) {
+      last = snapshot
+    }
+    guard let last, last.isFinished, !last.wasStopped, !last.lines.isEmpty else { return nil }
+    return last
+  }
+
   /// Stops the running search, if any, and waits until Stockfish has finished it.
   public func stop() async {
     requestCounter += 1
@@ -154,6 +168,7 @@ public actor StockfishEngine {
 
   private func waitUntilIdle() async {
     while searching {
+      job?.stopRequested = true
       send("stop")
       _ = await waitFor("bestmove")
     }
@@ -206,7 +221,8 @@ public actor StockfishEngine {
       fen: job.fen,
       lines: job.lines.values.sorted { $0.multiPV < $1.multiPV },
       nodesPerSecond: job.nodesPerSecond,
-      bestMove: bestMove
+      bestMove: bestMove,
+      wasStopped: bestMove != nil && job.stopRequested
     )
   }
 }

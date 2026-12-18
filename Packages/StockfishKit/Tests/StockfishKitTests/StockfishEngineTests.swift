@@ -43,10 +43,20 @@ final class StockfishEngineTests: XCTestCase {
 
     let firstResult = await finalSnapshot(first)
     XCTAssertNotNil(firstResult?.bestMove, "the replaced search still finishes with a bestmove")
+    XCTAssertEqual(firstResult?.wasStopped, true)
 
     let secondResult = await finalSnapshot(second)
     XCTAssertNotNil(secondResult?.bestMove)
     XCTAssertGreaterThanOrEqual(secondResult?.depth ?? 0, 8)
+    XCTAssertEqual(secondResult?.wasStopped, false)
+  }
+
+  func testEvaluateReturnsTheFinishedSearch() async throws {
+    let engine = try await startedEngine()
+    let fen = "r1bqkbnr/ppp2ppp/2np4/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 0 4"
+    let result = await engine.evaluate(fen: fen, limit: .depth(10), multiPV: 2)
+    XCTAssertEqual(result?.lines.first?.pv.first, "f3f7")
+    XCTAssertEqual(result?.lines.count, 2)
   }
 
   func testEvaluationOfStartPositionIsBalanced() async throws {

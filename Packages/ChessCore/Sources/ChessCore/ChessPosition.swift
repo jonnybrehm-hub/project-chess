@@ -33,8 +33,22 @@ public struct ChessPosition: Sendable, Equatable, CustomStringConvertible {
   public var fen: String { board.position.fen }
 
   /// FEN without the move counters: identifies a position for repetition and opening lookups.
+  /// The en passant square only counts if a pawn could actually capture there (chesskit-swift
+  /// writes it after every double push, which would hide transpositions).
   public var positionKey: String {
-    fen.split(separator: " ").prefix(4).joined(separator: " ")
+    let fields = fen.split(separator: " ")
+    guard fields.count >= 4 else { return fen }
+    var enPassant = String(fields[3])
+    if let target = Square(enPassant) {
+      let side = sideToMove
+      let pawnRank = side == .white ? 4 : 3
+      let canCapture = [-1, 1].contains { df in
+        guard let square = Square(file: target.file + df, rank: pawnRank) else { return false }
+        return piece(at: square) == ColoredPiece(.pawn, side)
+      }
+      if !canCapture { enPassant = "-" }
+    }
+    return "\(fields[0]) \(fields[1]) \(fields[2]) \(enPassant)"
   }
 
   public var sideToMove: Side { Side(board.position.sideToMove) }
@@ -163,16 +177,77 @@ public struct ChessPosition: Sendable, Equatable, CustomStringConvertible {
   }
 
   /// Finds the legal move matching a SAN string (English notation, check signs optional).
+  /// Also accepts castling with zeros, `e8Q` without `=` and long forms like `Ng1-f3`.
   public func move(fromSAN san: String) -> ChessMove? {
-    let wanted = SANFormatter.normalized(san)
-    for move in legalMoves {
+    let text = SANFormatter.normalized(san)
+    let side = sideToMove
+
+    if text == "O-O" || text == "O-O-O" {
+      guard let king = kingSquare(of: side),
+        let target = king.offset(file: text == "O-O" ? 2 : -2, rank: 0),
+        legalDestinations(from: king).contains(target)
+      else { return nil }
+      return ChessMove(from: king, to: target)
+    }
+
+    var body = Array(text)
+    var promotion: PieceKind?
+    if body.count >= 3, let last = body.last, last.isASCII,
+      let kind = Self.pieceKind(letter: Character(last.uppercased())),
+      kind != .king, body[body.count - 2] == "=" || body[body.count - 2].isNumber
+    {
+      promotion = kind
+      body.removeLast()
+      if body.last == "=" { body.removeLast() }
+    }
+    guard body.count >= 2, let to = Square(String(body[(body.count - 2)...])) else { return nil }
+
+    var prefix = body[..<(body.count - 2)].filter { $0 != "x" && $0 != "-" && $0 != ":" }
+    var kind = PieceKind.pawn
+    if let first = prefix.first, let pieceKind = Self.pieceKind(letter: first) {
+      kind = pieceKind
+      prefix.removeFirst()
+    }
+    let fileHint = prefix.first { ("a"..."h").contains($0) }.map { Int($0.asciiValue! - 97) }
+    let rankHint = prefix.first { ("1"..."8").contains($0) }.map { Int($0.asciiValue! - 49) }
+
+    let candidates = board.position.pieces
+      .filter { PieceKind($0.kind) == kind && Side($0.color) == side }
+      .map { Square($0.square) }
+      .filter { from in
+        (fileHint == nil || from.file == fileHint) && (rankHint == nil || from.rank == rankHint)
+          && legalDestinations(from: from).contains(to)
+      }
+
+    let needsPromotion = kind == .pawn && (to.rank == 7 || to.rank == 0)
+    guard needsPromotion == (promotion != nil) else { return nil }
+    if candidates.count == 1 {
+      return ChessMove(from: candidates[0], to: to, promotion: promotion)
+    }
+    // Ambiguous (non-standard) SAN: compare against the SAN each candidate produces.
+    for from in candidates {
+      let move = ChessMove(from: from, to: to, promotion: promotion)
       var copy = self
-      if let played = copy.play(move), SANFormatter.normalized(played.san) == wanted {
+      if let played = copy.play(move), SANFormatter.normalized(played.san) == text {
         return move
       }
     }
     return nil
   }
+
+  private static func pieceKind(letter: Character) -> PieceKind? {
+    switch letter {
+    case "N": .knight
+    case "B": .bishop
+    case "R": .rook
+    case "Q": .queen
+    case "K": .king
+    default: nil
+    }
+  }
+
+  /// Number of legal moves (1 means the move is forced).
+  public var legalMoveCount: Int { legalMoves.count }
 
   /// Converts a line of UCI moves (e.g. an engine PV) into SAN. Stops at the first illegal move.
   public func sanLine(uciMoves: [String], limit: Int? = nil) -> [String] {
