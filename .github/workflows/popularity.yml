@@ -1,0 +1,42 @@
+# Builds App/Resources/Openings/popularity.tsv (opening move popularity of club players)
+# from one month of the lichess game database. Run manually; commit the artifact.
+name: Build move popularity
+
+on:
+  workflow_dispatch:
+    inputs:
+      month:
+        description: lichess database month (YYYY-MM)
+        required: true
+        default: "2026-11"
+      games:
+        description: Number of games to count
+        required: true
+        default: "1500000"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "chess>=1.10,<2"
+      - name: Count moves
+        env:
+          MONTH: ${{ inputs.month }}
+          GAMES: ${{ inputs.games }}
+        run: |
+          set +o pipefail
+          curl -fsSL "https://database.lichess.org/standard/lichess_db_standard_rated_${MONTH}.pgn.zst" \
+            | zstd -dc 2>/dev/null \
+            | python3 Tools/build-popularity.py --games "$GAMES" --month "$MONTH" > popularity.tsv
+          ls -la popularity.tsv
+          head -5 popularity.tsv
+          test "$(wc -l < popularity.tsv)" -gt 1000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: popularity
+          path: popularity.tsv
