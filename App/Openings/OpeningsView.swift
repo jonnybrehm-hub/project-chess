@@ -13,50 +13,52 @@ struct OpeningsView: View {
   @State private var showExporter = false
   @State private var showImporter = false
   @State private var pendingImport: Data?
-  @State private var importMessage: LocalizedStringKey?
+  @State private var confirmImport = false
+  @State private var importMessage: LocalizedStringKey = ""
+  @State private var showImportMessage = false
 
   var body: some View {
     NavigationStack {
-      Group {
-        if store.isLoaded {
-          list
-        } else {
-          ProgressView()
+      screen
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [UTType.json]) { result in
+          readProgressFile(result)
         }
-      }
-      .navigationTitle("Openings")
-      .toolbar {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            showSettings = true
-          } label: {
-            Label("Settings", systemImage: "gearshape")
+        .confirmationDialog(
+          "Replace your repertoire and practice progress with the file?", isPresented: $confirmImport,
+          titleVisibility: .visible
+        ) {
+          Button("Import", role: .destructive) {
+            applyPendingImport()
           }
         }
-      }
-      .sheet(isPresented: $showImport) {
-        ImportRepertoireSheet(side: importSide)
-      }
-      .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
-        readProgressFile(result)
-      }
-      .confirmationDialog(
-        "Replace your repertoire and practice progress with the file?",
-        isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } }),
-        titleVisibility: .visible
-      ) {
-        Button("Import", role: .destructive) {
-          if let data = pendingImport { applyProgressFile(data) }
+        .alert(importMessage, isPresented: $showImportMessage) {
+          Button("OK") {}
         }
-      }
-      .alert(
-        importMessage ?? "",
-        isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })
-      ) {
-        Button("OK") {}
-      }
     }
     .task { await store.load() }
+  }
+
+  private var screen: some View {
+    Group {
+      if store.isLoaded {
+        list
+      } else {
+        ProgressView()
+      }
+    }
+    .navigationTitle("Openings")
+    .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button {
+          showSettings = true
+        } label: {
+          Label("Settings", systemImage: "gearshape")
+        }
+      }
+    }
+    .sheet(isPresented: $showImport) {
+      ImportRepertoireSheet(side: importSide)
+    }
   }
 
   private func readProgressFile(_ result: Result<URL, Error>) {
@@ -64,23 +66,36 @@ struct OpeningsView: View {
     let access = url.startAccessingSecurityScopedResource()
     defer { if access { url.stopAccessingSecurityScopedResource() } }
     guard let data = try? Data(contentsOf: url) else {
-      importMessage = "This file is not a Project Chess backup."
+      showMessage("This file is not a Project Chess backup.")
       return
     }
+    pendingImport = data
     if store.hasRepertoire {
-      pendingImport = data
+      confirmImport = true
     } else {
-      applyProgressFile(data)
+      applyPendingImport()
     }
   }
 
-  private func applyProgressFile(_ data: Data) {
+  private func applyPendingImport() {
+    guard let data = pendingImport else { return }
     pendingImport = nil
     if store.importData(data) {
-      importMessage = "Repertoire and progress imported."
+      showMessage("Repertoire and progress imported.")
     } else {
-      importMessage = "This file is not a Project Chess backup."
+      showMessage("This file is not a Project Chess backup.")
     }
+  }
+
+  private func showMessage(_ message: LocalizedStringKey) {
+    importMessage = message
+    showImportMessage = true
+  }
+
+  /// "project-chess-openings-2026-12-19"
+  private var exportFilename: String {
+    let day = Date.now.formatted(Date.ISO8601FormatStyle().year().month().day())
+    return "project-chess-openings-" + day
   }
 
   private var progressSection: some View {
@@ -130,8 +145,7 @@ struct OpeningsView: View {
     }
     // On the List, not the Section: modifiers on a Section are applied to each of its rows.
     .fileExporter(
-      isPresented: $showExporter, document: exportFile, contentType: .json,
-      defaultFilename: "project-chess-openings-\(Date.now.formatted(.iso8601.year().month().day()))"
+      isPresented: $showExporter, document: exportFile, contentType: UTType.json, defaultFilename: exportFilename
     ) { _ in
       exportFile = nil
     }
