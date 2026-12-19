@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Copied by scripts/copy-assets.mjs
+public/data/
+public/stockfish/
+public/icon.png

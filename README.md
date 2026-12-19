@@ -12,6 +12,19 @@ repertoire builder with PGN import and move tree, and a repertoire check of your
 Milestone 2: chess.com import, game review, "Retry mistakes". Milestone 1: analysis
 board with Stockfish 19.
 
+## Use it on your PC (web app)
+
+The same trainer runs in the browser: analysis board, chess.com import, game review,
+Retry mistakes and the whole opening trainer, with Stockfish running locally in the browser.
+Open **https://jonnybrehm-hub.github.io/project-chess/** in Edge or Chrome. To get it as its own
+window with a Start-menu entry: Edge → **⋯ → Apps → Install this site as an app**
+(Chrome: **⋮ → Cast, save and share → Install page as app**). It also works offline after the
+first visit.
+
+Games, reviews and your repertoire stay in that browser. To move your repertoire and
+practice progress between PC and iPhone, use **Openings → Progress file**: export on one device,
+move the file (OneDrive, email) and import it on the other. Importing replaces the progress there.
+
 ## Install on your iPhone (Windows PC, free Apple ID)
 
 The app is built in the cloud (GitHub Actions) as an unsigned `ProjectChess.ipa`.
@@ -54,6 +67,8 @@ See [CLAUDE.md](CLAUDE.md) for architecture and conventions.
 - `Packages/ChessCore` – chess logic and tests.
 - `Packages/StockfishKit` – Stockfish 19 (git submodule) with a small C bridge.
 - `.github/workflows/ios.yml` – runs all tests and builds the IPA.
+- `web/` – the PC web app (Vite, Preact, TypeScript); `.github/workflows/web.yml` tests it
+  and deploys it to GitHub Pages on every push to `main`.
 - `Tools/build-popularity.py` + `.github/workflows/popularity.yml` – builds the bundled
   move popularity table from the lichess game database (run by hand on GitHub Actions).
 
@@ -72,3 +87,10 @@ includes Stockfish.
 - Move popularity: built from the [lichess open database](https://database.lichess.org) – CC0
 - Spaced repetition: [FSRS-5](https://github.com/open-spaced-repetition) algorithm and default weights – MIT
 - Opening lessons (`lessons.pgn`): written for this app
+
+Web app only:
+
+- [stockfish.js](https://github.com/nmrugg/stockfish.js) (Stockfish 19 compiled to WebAssembly) – GPLv3
+- [chessground](https://github.com/lichess-org/chessground) – GPLv3
+- [chess.js](https://github.com/jhlywa/chess.js) – BSD-2-Clause
+- [Preact](https://preactjs.com) and @preact/signals – MIT

@@ -1,5 +1,6 @@
 import ChessCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The Openings tab: Practice, Learn lessons, the repertoire builder and the repertoire check.
 struct OpeningsView: View {
@@ -8,6 +9,11 @@ struct OpeningsView: View {
   @AppStorage(AppSettings.Key.language) private var language = AppLanguage.german.rawValue
   @State private var importSide = Side.white
   @State private var showImport = false
+  @State private var exportFile: ProgressFile?
+  @State private var showExporter = false
+  @State private var showImporter = false
+  @State private var pendingImport: Data?
+  @State private var importMessage: LocalizedStringKey?
 
   var body: some View {
     NavigationStack {
@@ -31,8 +37,75 @@ struct OpeningsView: View {
       .sheet(isPresented: $showImport) {
         ImportRepertoireSheet(side: importSide)
       }
+      .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+        readProgressFile(result)
+      }
+      .confirmationDialog(
+        "Replace your repertoire and practice progress with the file?",
+        isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } }),
+        titleVisibility: .visible
+      ) {
+        Button("Import", role: .destructive) {
+          if let data = pendingImport { applyProgressFile(data) }
+        }
+      }
+      .alert(
+        importMessage ?? "",
+        isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })
+      ) {
+        Button("OK") {}
+      }
     }
     .task { await store.load() }
+  }
+
+  private func readProgressFile(_ result: Result<URL, Error>) {
+    guard case .success(let url) = result else { return }
+    let access = url.startAccessingSecurityScopedResource()
+    defer { if access { url.stopAccessingSecurityScopedResource() } }
+    guard let data = try? Data(contentsOf: url) else {
+      importMessage = "This file is not a Project Chess backup."
+      return
+    }
+    if store.hasRepertoire {
+      pendingImport = data
+    } else {
+      applyProgressFile(data)
+    }
+  }
+
+  private func applyProgressFile(_ data: Data) {
+    pendingImport = nil
+    if store.importData(data) {
+      importMessage = "Repertoire and progress imported."
+    } else {
+      importMessage = "This file is not a Project Chess backup."
+    }
+  }
+
+  private var progressSection: some View {
+    Section {
+      Button {
+        if let data = store.exportData() {
+          exportFile = ProgressFile(data: data)
+          showExporter = true
+        }
+      } label: {
+        Label("Export progress", systemImage: "square.and.arrow.up")
+      }
+      .disabled(!store.hasRepertoire)
+      Button {
+        showImporter = true
+      } label: {
+        Label("Import progress", systemImage: "square.and.arrow.down")
+      }
+    } header: {
+      Text("Progress file")
+    } footer: {
+      Text(
+        "Moves your repertoire and practice progress between the iPhone app and the web app on your PC: export here, import there (for example via OneDrive or email)."
+      )
+    }
   }
 
   private var list: some View {
@@ -44,6 +117,7 @@ struct OpeningsView: View {
       }
       learnSections
       repertoireSection
+      progressSection
       if !store.lessonErrors.isEmpty {
         Section {
           ForEach(store.lessonErrors, id: \.self) { Text(verbatim: $0) }
@@ -53,6 +127,13 @@ struct OpeningsView: View {
         .font(.caption)
         .foregroundStyle(.red)
       }
+    }
+    // On the List, not the Section: modifiers on a Section are applied to each of its rows.
+    .fileExporter(
+      isPresented: $showExporter, document: exportFile, contentType: .json,
+      defaultFilename: "project-chess-openings-\(Date.now.formatted(.iso8601.year().month().day()))"
+    ) { _ in
+      exportFile = nil
     }
   }
 
@@ -213,5 +294,21 @@ private struct LessonRow: View {
           .accessibilityLabel(Text("In your repertoire"))
       }
     }
+  }
+}
+
+/// The progress file handed to the Files app (OneDrive, iCloud Drive, On My iPhone).
+nonisolated struct ProgressFile: FileDocument {
+  static var readableContentTypes: [UTType] { [.json] }
+  var data: Data
+
+  init(data: Data) { self.data = data }
+
+  init(configuration: ReadConfiguration) throws {
+    data = configuration.file.regularFileContents ?? Data()
+  }
+
+  func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+    FileWrapper(regularFileWithContents: data)
   }
 }
