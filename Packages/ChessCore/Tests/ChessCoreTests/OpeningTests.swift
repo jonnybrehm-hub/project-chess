@@ -395,3 +395,22 @@ final class LessonTests: XCTestCase {
     }
   }
 }
+
+final class PopularityDataTests: XCTestCase {
+  /// The bundled table (Tools/build-popularity.py) must use the same keys as `ChessPosition`.
+  func testBundledPopularity() throws {
+    let url = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .appendingPathComponent("../../../../App/Resources/Openings/popularity.tsv")
+      .standardized
+    guard let text = try? String(contentsOf: url, encoding: .utf8) else {
+      throw XCTSkip("popularity.tsv not found at \(url.path)")
+    }
+    let popularity = MovePopularity(tsv: text)
+    XCTAssertGreaterThan(popularity.positionCount, 10_000)
+    XCTAssertEqual(popularity.moves(at: ChessPosition()).first?.uci, "e2e4")
+    XCTAssertGreaterThan(popularity.share(of: "e7e5", at: position("e4")) ?? 0, 0.2)
+    XCTAssertFalse(popularity.moves(at: position("d4 Nf6 Bf4")).isEmpty)
+    XCTAssertFalse(popularity.moves(at: position("e4 d6 d4 Nf6 Nc3 g6")).isEmpty)
+  }
+}
