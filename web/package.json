@@ -1,0 +1,32 @@
+{
+  "name": "project-chess-web",
+  "private": true,
+  "version": "0.3.0",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/copy-assets.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.12.0",
+    "chess.js": "^1.4.0",
+    "chessground": "^9.2.1",
+    "preact": "^10.29.8",
+    "stockfish": "^19.0.2"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.71.1",
+    "esbuild": "npm:esbuild-wasm@0.28.2"
+  }
+}

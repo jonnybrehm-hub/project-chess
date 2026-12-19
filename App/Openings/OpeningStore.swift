@@ -28,6 +28,9 @@ final class OpeningStore {
     var blackCards: [String: CardState]
     var newCardDay: String
     var newCardCount: Int
+    /// Set in exported progress files (shared with the web app).
+    var format: String? = nil
+    var version: Int? = nil
   }
 
   private static var fileURL: URL {
@@ -78,6 +81,34 @@ final class OpeningStore {
     } catch {
       print("Saving the repertoire failed: \(error)")
     }
+  }
+
+  // MARK: - Progress file
+
+  /// Repertoire and practice progress as a JSON file. The web app reads and writes the same format.
+  func exportData() -> Data? {
+    let saved = Saved(
+      white: white, black: black, whiteCards: whiteCards, blackCards: blackCards,
+      newCardDay: newCardDay, newCardCount: newCardCount, format: "project-chess-openings", version: 1)
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    return try? encoder.encode(saved)
+  }
+
+  /// Replaces repertoire and practice progress with an exported file.
+  /// Returns false if the data is not a progress file.
+  func importData(_ data: Data) -> Bool {
+    guard let saved = try? JSONDecoder().decode(Saved.self, from: data),
+      saved.white.side == .white, saved.black.side == .black
+    else { return false }
+    white = saved.white
+    black = saved.black
+    whiteCards = saved.whiteCards
+    blackCards = saved.blackCards
+    newCardDay = saved.newCardDay
+    newCardCount = saved.newCardCount
+    save()
+    return true
   }
 
   // MARK: - Repertoire

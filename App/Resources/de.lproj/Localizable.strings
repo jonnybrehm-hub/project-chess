@@ -332,3 +332,12 @@
 "Prepare a reply" = "Antwort vorbereiten";
 "Extend your repertoire here" = "Repertoire hier erweitern";
 "Move statistics" = "Zugstatistik";
+
+/* Progress file (shared with the web app) */
+"Progress file" = "Fortschrittsdatei";
+"Export progress" = "Fortschritt exportieren";
+"Import progress" = "Fortschritt importieren";
+"Moves your repertoire and practice progress between the iPhone app and the web app on your PC: export here, import there (for example via OneDrive or email)." = "Überträgt dein Repertoire und deinen Übungsfortschritt zwischen der iPhone-App und der Web-App auf deinem PC: hier exportieren, dort importieren (zum Beispiel über OneDrive oder E-Mail).";
+"Replace your repertoire and practice progress with the file?" = "Dein Repertoire und deinen Übungsfortschritt durch die Datei ersetzen?";
+"Repertoire and progress imported." = "Repertoire und Fortschritt importiert.";
+"This file is not a Project Chess backup." = "Diese Datei ist keine Project-Chess-Sicherung.";

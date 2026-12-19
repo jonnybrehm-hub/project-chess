@@ -23,6 +23,7 @@ App/                   SwiftUI app (iOS 17+, iPhone, portrait)
 Packages/ChessCore     Pure Swift. No Apple frameworks. Must build and test on Windows too.
 Packages/StockfishKit  Stockfish 19 (git submodule, untouched) + C bridge + Swift actor
 Tools/                 Scripts (NNUE download, data builders)
+web/                   PC web app (Vite + Preact + TypeScript), deployed to GitHub Pages
 .github/workflows/     CI: tests + unsigned IPA artifact
 ```
 
@@ -57,6 +58,28 @@ Tools/                 Scripts (NNUE download, data builders)
   opening explorer needs a token since 2026, so the data is bundled. `OpeningStore` (app) keeps the
   repertoire (`RepertoireBook` per side, keyed by position so transpositions share moves) and FSRS cards
   as JSON in Application Support, not SwiftData. Play-out uses Stockfish MultiPV 5 + `BotPlayer`.
+
+## Web app (PC)
+
+- `web/`: the whole trainer in the browser, for the owner's Windows PC. Hosted on GitHub Pages
+  (https://jonnybrehm-hub.github.io/project-chess/), deployed by `.github/workflows/web.yml` on push to main.
+- `src/core` ports ChessCore to TypeScript on top of chess.js (move logic) with the same behaviour and
+  thresholds (review, FSRS, repertoire, PGN, chess.com). Tests in `web/tests` (Vitest). Keep both ports in step
+  when changing chess logic. chess.js `moves({verbose: true})` costs ~1 ms per call: use it only for the board's
+  legal moves; `Position.play` uses `new Chess(fen).move()`.
+- Board: chessground. Engine: stockfish npm package, "lite single-threaded" build (no COOP/COEP headers needed on
+  Pages). Interactive analysis uses one worker (`engine`); game review runs several workers in parallel.
+- Data comes from the iPhone app at build time: `scripts/copy-assets.mjs` copies lessons.pgn, openings.tsv,
+  popularity.tsv and the icon; German UI texts are read from `App/Resources/de.lproj/Localizable.strings`, plus
+  web-only ones in `src/ui/de-web.ts`. `tests/i18n.test.ts` fails if a `t()`/`plural()` text has no German
+  translation (mark lookup tables with `// i18n`).
+- Storage: IndexedDB (games, reviews), localStorage (settings, repertoire). Nothing leaves the browser except
+  requests to the chess.com API.
+- Progress file: the iPhone app (`OpeningStore.exportData/importData`) and the web app (`exportBackup/importBackup`)
+  exchange the same JSON as the iPhone's `Saved` struct. Dates are Swift's default (seconds since 2001-01-01).
+- Local tooling on the owner's PC: Smart App Control blocks native Node add-ons, so package.json overrides rollup
+  and esbuild with their WebAssembly builds. esbuild-wasm then needs the RNG warmed up: run local commands with
+  `NODE_OPTIONS=--require=<abs path>/web/scripts/prime-rng.cjs` (`scripts/dev-local.cjs` does this for the dev server).
 
 ## Conventions
 
