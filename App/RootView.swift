@@ -19,10 +19,7 @@ struct RootView: View {
         .tabItem { Label("Games", systemImage: "list.bullet.rectangle") }
         .tag(AppNavigation.Tab.games)
 
-      ComingSoonView(
-        title: "Openings", systemImage: "book",
-        message: "Your opening repertoire arrives in milestone 3.", showSettings: $showSettings
-      )
+      OpeningsView(showSettings: $showSettings)
       .tabItem { Label("Openings", systemImage: "book") }
       .tag(AppNavigation.Tab.openings)
 

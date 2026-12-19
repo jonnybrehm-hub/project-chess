@@ -5,6 +5,7 @@ import SwiftUI
 struct ProjectChessApp: App {
   @AppStorage(AppSettings.Key.language) private var language = AppLanguage.german.rawValue
   @State private var navigation = AppNavigation()
+  @State private var openings = OpeningStore()
   private let container: ModelContainer
 
   init() {
@@ -23,6 +24,7 @@ struct ProjectChessApp: App {
     WindowGroup {
       RootView()
         .environment(navigation)
+        .environment(openings)
         .environment(\.locale, Locale(identifier: language))
         .onAppear { AppLanguage.apply(language) }
         .onChange(of: language) { _, newValue in AppLanguage.apply(newValue) }

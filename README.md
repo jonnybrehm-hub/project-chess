@@ -5,9 +5,12 @@ game analysis with on-device Stockfish, human-like bots, an opening trainer
 with spaced repetition and a "Road to 1500" dashboard. Built for sideloading,
 not for the App Store.
 
-Status: **Milestone 2** – chess.com import and PGN paste, game list with filters,
-full game review (accuracy, move classification, explanations, evaluation graph)
-and "Retry mistakes". Milestone 1: analysis board with Stockfish 19.
+Status: **Milestone 3** – opening trainer: guided lessons (London System, Pirc,
+King's Indian; German and English), Practice with spaced repetition (FSRS) and
+opponent replies weighted by what club players really play, Play on against a bot,
+repertoire builder with PGN import and move tree, and a repertoire check of your games.
+Milestone 2: chess.com import, game review, "Retry mistakes". Milestone 1: analysis
+board with Stockfish 19.
 
 ## Install on your iPhone (Windows PC, free Apple ID)
 
@@ -51,6 +54,8 @@ See [CLAUDE.md](CLAUDE.md) for architecture and conventions.
 - `Packages/ChessCore` – chess logic and tests.
 - `Packages/StockfishKit` – Stockfish 19 (git submodule) with a small C bridge.
 - `.github/workflows/ios.yml` – runs all tests and builds the IPA.
+- `Tools/build-popularity.py` + `.github/workflows/popularity.yml` – builds the bundled
+  move popularity table from the lichess game database (run by hand on GitHub Actions).
 
 Clone with submodules: `git clone --recurse-submodules <repo>`.
 
@@ -64,3 +69,6 @@ includes Stockfish.
 - Chess pieces "cburnett" by Colin M.L. Burnett – GPLv2+ (via lichess.org)
 - Opening names: [lichess chess-openings](https://github.com/lichess-org/chess-openings) – CC0
 - Accuracy formula after lichess.org (AGPL; formula only, no code copied)
+- Move popularity: built from the [lichess open database](https://database.lichess.org) – CC0
+- Spaced repetition: [FSRS-5](https://github.com/open-spaced-repetition) algorithm and default weights – MIT
+- Opening lessons (`lessons.pgn`): written for this app

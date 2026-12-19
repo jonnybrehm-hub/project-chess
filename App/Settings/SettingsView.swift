@@ -96,6 +96,7 @@ struct SettingsView: View {
           LabeledContent("Engine", value: "Stockfish 19 (GPLv3)")
           LabeledContent("Pieces", value: "cburnett (GPLv2+)")
           LabeledContent("Openings", value: "lichess chess-openings (CC0)")
+          LabeledContent("Move statistics", value: "lichess database (CC0)")
         }
       }
       .navigationTitle("Settings")

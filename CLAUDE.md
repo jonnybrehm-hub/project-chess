@@ -49,6 +49,14 @@ Tools/                 Scripts (NNUE download, data builders)
 - SwiftData: one model `StoredGame` (`gameID` unique). Avoid `#Predicate`/key paths on models
   (MainActor default isolation); fetch and filter in memory.
 - Openings: `App/Resources/Openings/openings.tsv` from lichess chess-openings (CC0).
+- Opening trainer (M3): `lessons.pgn` (bundled lessons, one PGN game per chapter, tags `Chapter`, `Side`,
+  `Group`, `TitleEN/DE`, `IntroEN/DE`, `PlansEN/DE`, `TrapsEN/DE`, `MistakesEN/DE` with points split by ` | `,
+  comments `{en: …} {de: …}`). `LessonTests` checks every move is legal, both languages exist and the owner
+  has exactly one move per position across chapters. `popularity.tsv` (move counts from the lichess
+  database, players 1500–1900, no bullet) is built by `.github/workflows/popularity.yml`; the lichess
+  opening explorer needs a token since 2026, so the data is bundled. `OpeningStore` (app) keeps the
+  repertoire (`RepertoireBook` per side, keyed by position so transpositions share moves) and FSRS cards
+  as JSON in Application Support, not SwiftData. Play-out uses Stockfish MultiPV 5 + `BotPlayer`.
 
 ## Conventions
 
@@ -79,11 +87,11 @@ Tools/                 Scripts (NNUE download, data builders)
 ## Milestones
 
 1. Foundation: CI pipeline, board UI (drag, tap, flip, sounds), Stockfish analysis of any position. ✓
-2. chess.com import + PGN paste, game list, full game review, classification, Retry mistakes. ← current
-3. Openings: repertoire builder, Learn lessons (de/en), Practice (FSRS), Repertoire check.
+2. chess.com import + PGN paste, game list, full game review, classification, Retry mistakes. ✓
+3. Openings: repertoire builder, Learn lessons (de/en), Practice (FSRS), Repertoire check. ← current
 4. Bots 400–2200 (Maia-3 via Core ML + Stockfish), options, results, Play-out mode.
 5. Road to 1500 dashboard, daily plan, polish, README with sideloading steps.
 
 ## Open items from the owner
 
-- chess.com username: entered in the app (Settings), never in the repo. Current openings (M3), optional lichess token for move-popularity data (M3).
+- chess.com username: entered in the app (Settings), never in the repo. Repertoire chosen in M3: London (White), Pirc (vs 1.e4), King's Indian (vs 1.d4); editable in the app.

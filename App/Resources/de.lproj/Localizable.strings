@@ -218,3 +218,117 @@
 "Analyze new games automatically" = "Neue Partien automatisch analysieren";
 "Review depth" = "Tiefe der Partieanalyse";
 "Used to import your games and to show results from your side. Review depth 16 takes about a minute per game; more is slower but more precise." = "Wird zum Importieren deiner Partien und für Ergebnisse aus deiner Sicht verwendet. Tiefe 16 braucht etwa eine Minute pro Partie; mehr ist langsamer, aber genauer.";
+
+/* Openings */
+"Your repertoire" = "Dein Repertoire";
+"The suggested repertoire: the London System with White, the Pirc against 1.e4 and the King's Indian against 1.d4 – one setup for each colour, few long lines, typical plans. You can change every move later." = "Das vorgeschlagene Repertoire: das Londoner System mit Weiß, die Pirc gegen 1.e4 und Königsindisch gegen 1.d4 – ein Aufbau pro Farbe, wenige lange Varianten, typische Pläne. Du kannst später jeden Zug ändern.";
+"Use the suggested repertoire" = "Vorgeschlagenes Repertoire verwenden";
+"Import PGN" = "PGN importieren";
+"Build my own" = "Eigenes Repertoire aufbauen";
+"Practice" = "Üben";
+"Spaced repetition: moves you know come back later, moves you miss come back soon." = "Verteilte Wiederholung: Züge, die du kannst, kommen später wieder, verpasste Züge bald.";
+"Repertoire check" = "Repertoire-Check";
+"Repertoire check compares your chess.com games with your repertoire." = "Der Repertoire-Check vergleicht deine chess.com-Partien mit deinem Repertoire.";
+"White repertoire" = "Repertoire mit Weiß";
+"Black repertoire" = "Repertoire mit Schwarz";
+"White: London System" = "Weiß: Londoner System";
+"Black against 1.e4: Pirc Defence" = "Schwarz gegen 1.e4: Pirc-Verteidigung";
+"Black against 1.d4 and others: King's Indian" = "Schwarz gegen 1.d4 und andere: Königsindisch";
+"%lld due" = "%lld fällig";
+"%lld new" = "%lld neu";
+"^[%lld line](inflect: true)" = "^[%lld Variante](inflect: true)";
+"^[%lld move](inflect: true)" = "^[%lld Zug](inflect: true)";
+"In your repertoire" = "In deinem Repertoire";
+"Plans" = "Pläne";
+"Traps and tricks" = "Fallen und Tricks";
+"Common mistakes" = "Typische Fehler";
+"Lines and variations are added to your repertoire. Moves you already have stay as they are." = "Varianten und Abzweigungen werden zu deinem Repertoire hinzugefügt. Züge, die du schon hast, bleiben unverändert.";
+"Added ^[%lld new move](inflect: true)." = "^[%lld Zug](inflect: true) hinzugefügt.";
+"No readable moves found. Paste PGN that starts from the normal start position." = "Keine lesbaren Züge gefunden. Füge PGN ein, das in der normalen Grundstellung beginnt.";
+
+/* Openings: lessons */
+"Key ideas" = "Kernideen";
+"Lesson complete – well done!" = "Lektion abgeschlossen – gut gemacht!";
+"You play White" = "Du spielst Weiß";
+"You play Black" = "Du spielst Schwarz";
+"Start lesson" = "Lektion starten";
+"In your repertoire – it comes up in Practice." = "In deinem Repertoire – kommt beim Üben dran.";
+"Add to my repertoire" = "Zu meinem Repertoire hinzufügen";
+"Line %lld of %lld" = "Variante %lld von %lld";
+"Line complete." = "Variante geschafft.";
+"Not this move – follow the green arrow." = "Nicht dieser Zug – folge dem grünen Pfeil.";
+"Your move: play the move the arrow shows." = "Du bist am Zug: Spiele den Zug, den der Pfeil zeigt.";
+"Play on" = "Weiterspielen";
+"Next line" = "Nächste Variante";
+"Restart line" = "Variante neu starten";
+"Skip line" = "Variante überspringen";
+
+/* Openings: practice */
+"Free practice" = "Freies Üben";
+"%lld correct, %lld missed" = "%lld richtig, %lld verpasst";
+"New move: play the move the arrow shows." = "Neuer Zug: Spiele den Zug, den der Pfeil zeigt.";
+"Correct!" = "Richtig!";
+"Also in your repertoire. The main move here is %@." = "Auch in deinem Repertoire. Der Hauptzug hier ist %@.";
+"Not your repertoire move – play the move the arrow shows." = "Nicht dein Repertoirezug – spiele den Zug, den der Pfeil zeigt.";
+"All done for now" = "Für jetzt alles erledigt";
+"You practised ^[%lld line](inflect: true)." = "Du hast ^[%lld Variante](inflect: true) geübt.";
+"You have learned today's new moves. More come tomorrow." = "Du hast die neuen Züge von heute gelernt. Morgen kommen weitere.";
+"No moves are due. Come back tomorrow – short daily practice works best." = "Keine Züge fällig. Komm morgen wieder – kurzes tägliches Üben wirkt am besten.";
+"Practise anyway" = "Trotzdem üben";
+
+/* Openings: play on */
+"Bot strength" = "Bot-Stärke";
+"Checkmate – you win!" = "Schachmatt – du gewinnst!";
+"Checkmate – the bot wins." = "Schachmatt – der Bot gewinnt.";
+"Stalemate – draw." = "Patt – remis.";
+"Draw." = "Remis.";
+"The bot is thinking…" = "Der Bot denkt nach …";
+"The bot could not move." = "Der Bot konnte nicht ziehen.";
+"Take back" = "Zurücknehmen";
+"Try again" = "Erneut versuchen";
+"Restart" = "Neu starten";
+
+/* Openings: builder */
+"Add this line to my repertoire" = "Diese Variante zu meinem Repertoire hinzufügen";
+"^[%lld new move](inflect: true)" = "Neu: ^[%lld Zug](inflect: true)";
+"Side" = "Farbe";
+"Move tree" = "Zugbaum";
+"Delete repertoire" = "Repertoire löschen";
+"More" = "Mehr";
+"Delete the whole repertoire for this side, including practice progress?" = "Das ganze Repertoire dieser Farbe löschen, einschließlich des Übungsfortschritts?";
+"Start position" = "Grundstellung";
+"No repertoire moves here yet. Play a move on the board, then add it." = "Hier gibt es noch keine Repertoirezüge. Spiele einen Zug auf dem Brett und füge ihn dann hinzu.";
+"main move" = "Hauptzug";
+"Make main move" = "Zum Hauptzug machen";
+"Your move here" = "Dein Zug hier";
+"Replies you have prepared for" = "Gegnerzüge, auf die du vorbereitet bist";
+"Swipe to delete a move (and everything after it). Touch and hold for more." = "Wische, um einen Zug (und alles danach) zu löschen. Halte gedrückt für mehr.";
+"Move statistics are not available." = "Zugstatistiken sind nicht verfügbar.";
+"Not enough club games reach this position." = "Zu wenige Vereinspartien erreichen diese Stellung.";
+"All common moves are in your repertoire." = "Alle häufigen Züge sind in deinem Repertoire.";
+"Add" = "Hinzufügen";
+"Popular with club players" = "Beliebt bei Vereinsspielern";
+"From %lld lichess games, players rated 1500–1900 (about 1200–1600 on chess.com)." = "Aus %lld lichess-Partien von Spielern mit 1500–1900 (etwa 1200–1600 auf chess.com).";
+"transposes to another line" = "geht in eine andere Variante über";
+
+/* Openings: repertoire check */
+"No chess.com username" = "Kein chess.com-Benutzername";
+"Enter your chess.com username in Settings and import your games first." = "Gib zuerst in den Einstellungen deinen chess.com-Benutzernamen ein und importiere deine Partien.";
+"No repertoire yet" = "Noch kein Repertoire";
+"Set up your repertoire in the Openings tab first." = "Richte zuerst im Tab „Eröffnungen“ dein Repertoire ein.";
+"No games to check" = "Keine Partien zum Prüfen";
+"Import your chess.com games in the Games tab." = "Importiere deine chess.com-Partien im Tab „Partien“.";
+"Recent games" = "Letzte Partien";
+"You left it" = "Du bist abgewichen";
+"Opponent left it" = "Gegner ist abgewichen";
+"Stayed in it" = "Im Repertoire geblieben";
+"Based on your last ^[%lld game](inflect: true)." = "Ausgewertet: ^[%lld Partie](inflect: true).";
+"You left your repertoire with %@. Your repertoire move: %@." = "Du hast dein Repertoire mit %@ verlassen. Dein Repertoirezug: %@.";
+"Your opponent left your repertoire with %@. You have no prepared reply yet." = "Dein Gegner hat dein Repertoire mit %@ verlassen. Du hast noch keine vorbereitete Antwort.";
+"The whole game stayed in your repertoire." = "Die ganze Partie blieb in deinem Repertoire.";
+"In your repertoire for ^[%lld move](inflect: true) – then your prepared lines end." = "^[%lld Zug](inflect: true) lang in deinem Repertoire – dann enden deine vorbereiteten Varianten.";
+"Added to practice – it comes up next time." = "Zum Üben hinzugefügt – kommt beim nächsten Mal dran.";
+"Practise this position" = "Diese Stellung üben";
+"Prepare a reply" = "Antwort vorbereiten";
+"Extend your repertoire here" = "Repertoire hier erweitern";
+"Move statistics" = "Zugstatistik";
